@@ -93,7 +93,10 @@ While the site sits behind the basic-auth curtain, an unauthenticated request
 answers 401, which is not a failure. The smoke test knows this: it accepts 200
 or 401 on the start page, always checks the redirects (they are not behind the
 curtain), and runs the content checks only if it can get through — either
-because the site is public or because `TRAPEZ_BASIC_AUTH` is set.
+because the site is public or because `TRAPEZ_BASIC_AUTH` is set. Those
+credentials are written to a netrc file in the runner's temporary directory and
+removed afterwards, so they never stand in curl's command line. Delete the
+secret once the curtain comes down.
 
 The workflow verifies the key's fingerprint against the expected one before
 using it, and fails with a clear message if the wrong key is stored.

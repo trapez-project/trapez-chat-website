@@ -131,23 +131,22 @@ jobs:
           done
 
           # Checking what was actually deployed needs to get past the curtain.
-          creds=""
+          # The credentials go into a netrc file rather than onto curl's command
+          # line, so they never appear in the runner's process list.
+          auth=()
           if [ -n "${BASIC_AUTH}" ]; then
-            creds="${BASIC_AUTH}"
-          elif [ "${root}" = "200" ]; then
-            creds=""
-          else
+            netrc="${RUNNER_TEMP}/trapez.netrc"
+            ( umask 077; printf 'machine trapez.chat login %s password %s\n' \
+                "${BASIC_AUTH%%:*}" "${BASIC_AUTH#*:}" > "${netrc}" )
+            auth=(--netrc-file "${netrc}")
+          elif [ "${root}" != "200" ]; then
             echo "::notice::Content checks skipped: the curtain is up and no TRAPEZ_BASIC_AUTH secret is set."
             exit "${fail}"
           fi
 
           check() {
             local path="$1" want="$2" got
-            if [ -n "${creds}" ]; then
-              got="$(curl -sS -u "${creds}" -o /dev/null -w '%{http_code}' "https://trapez.chat${path}")"
-            else
-              got="$(curl -sS -o /dev/null -w '%{http_code}' "https://trapez.chat${path}")"
-            fi
+            got="$(curl -sS "${auth[@]}" -o /dev/null -w '%{http_code}' "https://trapez.chat${path}")"
             if [ "${got}" != "${want}" ]; then
               echo "${path} returned ${got}, expected ${want}" >&2
               fail=1
@@ -160,6 +159,7 @@ jobs:
           check /og.png                    200
           check /this-page-does-not-exist  404
 
+          rm -f "${RUNNER_TEMP}/trapez.netrc"
           exit "${fail}"
 
       - name: Clean up
