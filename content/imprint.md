@@ -3,39 +3,35 @@ title: "Imprint"
 description: "Provider identification for trapez.chat under § 5 DDG."
 ---
 
-<div class="todo"><strong>To be completed before launch.</strong> German law (§ 5 DDG, formerly § 5 TMG) requires a provider identification that is easy to find and always available. Replace every placeholder below with the real details of the entity operating this site. An incomplete imprint is a warnable offence in Germany.</div>
+Provider identification under § 5 DDG.
 
 ## Provider
 
-TRAPEZ_LEGAL_NAME
-TRAPEZ_STREET
-TRAPEZ_POSTCODE TRAPEZ_CITY
+<p>
+Tanja Dreuw<br>
+Sole proprietorship<br>
+Rebhuhnstr. 38<br>
+52538 Gangelt<br>
 Germany
-
-## Represented by
-
-TRAPEZ_REPRESENTATIVE
+</p>
 
 ## Contact
 
-E-mail: [contact@trapez.chat](mailto:contact@trapez.chat)
-Telephone: TRAPEZ_PHONE
+<p>
+E-mail: <a href="mailto:contact@trapez.chat">contact@trapez.chat</a><br>
+Telephone: +49 2161 6399063
+</p>
 
-## Register entry
+## VAT
 
-TRAPEZ_REGISTER_COURT, TRAPEZ_REGISTER_NUMBER
+Small business under § 19 UStG: no VAT is charged, and there is no VAT
+identification number.
 
-## VAT identification number
+## Responsible for content
 
-VAT identification number under § 27 a of the German VAT Act: TRAPEZ_VAT_ID
+Peter Dreuw, address as above (§ 18 (2) MStV).
 
-## Responsible for editorial content
+## Consumer dispute resolution
 
-TRAPEZ_RESPONSIBLE_PERSON, address as above
-
-## Dispute resolution
-
-The European Commission provides a platform for online dispute resolution at
-[ec.europa.eu/consumers/odr](https://ec.europa.eu/consumers/odr/). We are
-neither obliged nor willing to take part in dispute resolution proceedings
-before a consumer arbitration board.
+We are neither obliged nor willing to take part in dispute resolution
+proceedings before a consumer arbitration board.

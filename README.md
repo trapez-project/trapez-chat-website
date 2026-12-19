@@ -85,17 +85,23 @@ A few properties of that server are worth knowing before changing the workflow:
 The workflow verifies the key's fingerprint against the expected one before
 using it, and fails with a clear message if the wrong key is stored.
 
-## Before launch
+## Legal pages
 
-`just check` lists what is still open. The imprint contains placeholders
-(`TRAPEZ_LEGAL_NAME`, address, represented by, register entry, VAT ID, phone).
-A missing or incomplete imprint is a warnable offence in Germany.
+Imprint and privacy statement are complete, and `just check` reports no
+remaining placeholders. Both describe real facts, so they have to be kept in
+step with reality:
 
-The privacy statement is complete and describes the server as it is actually
-configured: shortened IP addresses in the access log, full IP addresses in the
-shared error log, 15 and 14 day retention, encrypted backups restorable for up
-to a year. If any of that changes on the server, this page has to change with
-it.
+- The privacy statement describes the server as configured: shortened IP
+  addresses in the access log, full IP addresses in the shared nginx error
+  log, 15 and 14 day retention, encrypted backups restorable for up to a
+  year. If any of that changes on the server, this page changes with it.
+- The imprint names Tanja Dreuw as the operator and Peter Dreuw as
+  responsible for content. The operator must stay the entity that actually
+  offers the service.
+- There is deliberately no link to the EU online dispute resolution platform:
+  it was shut down on 20 July 2025 when Regulation (EU) 2024/3228 repealed
+  Regulation (EU) 524/2013, and a link to it now counts as a defect rather
+  than a requirement.
 
 ## Licence
 
