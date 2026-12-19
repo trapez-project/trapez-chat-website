@@ -1,15 +1,14 @@
 ---
 title: "Imprint"
-description: "Provider identification for trapez.chat under § 5 DDG."
+description: "Provider identification for trapez.chat under § 18 MStV."
 ---
 
-Provider identification under § 5 DDG.
+Provider identification under § 18 MStV.
 
 ## Provider
 
 <p>
-Tanja Dreuw<br>
-Sole proprietorship<br>
+Peter Dreuw<br>
 Rebhuhnstr. 38<br>
 52538 Gangelt<br>
 Germany
@@ -22,16 +21,7 @@ E-mail: <a href="mailto:contact@trapez.chat">contact@trapez.chat</a><br>
 Telephone: +49 2161 6399063
 </p>
 
-## VAT
+## Status of this project
 
-Small business under § 19 UStG: no VAT is charged, and there is no VAT
-identification number.
-
-## Responsible for content
-
-Peter Dreuw, address as above (§ 18 (2) MStV).
-
-## Consumer dispute resolution
-
-We are neither obliged nor willing to take part in dispute resolution
-proceedings before a consumer arbitration board.
+Trapez is a private, non-commercial project. Nothing is sold here, there is no
+trade register entry and no VAT identification number.

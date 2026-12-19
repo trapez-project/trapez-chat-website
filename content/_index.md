@@ -8,7 +8,8 @@ hero:
     - "Two servers."
     - "One room."
   lede: >-
-    Trapez is a collaboration platform built on the Matrix protocol. Each
+    Trapez is an open-source collaboration platform built on the Matrix
+    protocol. Each
     organisation runs its own homeserver and keeps its own data. Shared rooms
     cross the boundary between them without either side handing over control.
 
@@ -16,9 +17,9 @@ status:
   label: "Early development"
   text: >-
     The client and the server stack run, the feature set is incomplete, and
-    nothing here is ready for production use. That makes this the useful moment
-    to tell us what your organisation would need, while it still shapes what
-    gets built first.
+    nothing here is ready for production use. Reading the code is the honest
+    way to judge where it stands, and an issue is the way to change what gets
+    built next.
 
 platform:
   heading: "Collaboration that crosses company lines"
@@ -28,8 +29,8 @@ platform:
   claims:
     - title: "Your server, your data"
       body: >-
-        Every customer runs a single-tenant instance on infrastructure they
-        choose. There is no shared pool, and no operator in the middle who
+        Every organisation runs its own instance, on infrastructure it
+        chooses. There is no shared pool, and no operator in the middle who
         could read along.
     - title: "Federation instead of guest accounts"
       body: >-
@@ -48,11 +49,11 @@ platform:
         on GitHub.
 
 compliance:
-  heading: "What a review will ask for"
+  heading: "Why it is built this way"
   intro: >-
     DORA and the GDPR turn questions about where data sits and who can reach it
-    into things you have to evidence. Trapez is built so those answers are
-    technical facts rather than vendor assurances.
+    into things an organisation has to evidence. Those rules are the reason for
+    the architecture, not a list of features added to it afterwards.
   rules:
     - term: "Data location"
       body: "You choose the host. Nothing replicates to a region you did not pick."
@@ -70,8 +71,8 @@ compliance:
         a request with a vendor and waiting.
     - term: "Exit"
       body: >-
-        An open protocol and open source: the homeserver keeps running even if
-        the supplier relationship ends.
+        An open protocol and open source: no vendor is in a position to
+        switch the homeserver off, this project included.
   caveat: >-
     Trapez is software, not a certificate. It does not make an organisation
     DORA-compliant on its own — compliance covers processes, contracts and
@@ -79,17 +80,17 @@ compliance:
     the technical evidence available instead of absent.
 
 contact:
-  heading: "Talk to us early"
+  heading: "Where the project lives"
   intro: >-
-    The project is being built now. Requirements that arrive while the
-    architecture is still soft are the ones that get met properly.
+    Trapez is developed in the open. The quickest way to understand it is to
+    read the code; the quickest way to change it is to open an issue.
   blocks:
-    - title: "General enquiries and security reports"
-      href: "mailto:contact@trapez.chat"
-      link: "contact@trapez.chat"
-      note: "Please report security issues by e-mail only, never in a public issue."
     - title: "Source and issue tracker"
       href: "https://github.com/trapez-project/trapez-chat-client"
       link: "github.com/trapez-project"
-      note: "Bugs and feature requests belong in the tracker, so the discussion stays public and searchable."
+      note: "Bugs, feature requests and design questions belong in the tracker, so the discussion stays public and searchable."
+    - title: "Questions and security reports"
+      href: "mailto:contact@trapez.chat"
+      link: "contact@trapez.chat"
+      note: "Please report security issues by e-mail only, never in a public issue."
 ---

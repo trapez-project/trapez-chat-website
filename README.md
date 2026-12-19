@@ -95,9 +95,10 @@ step with reality:
   addresses in the access log, full IP addresses in the shared nginx error
   log, 15 and 14 day retention, encrypted backups restorable for up to a
   year. If any of that changes on the server, this page changes with it.
-- The imprint names Tanja Dreuw as the operator and Peter Dreuw as
-  responsible for content. The operator must stay the entity that actually
-  offers the service.
+- The imprint names Peter Dreuw privately, because Trapez is a private,
+  non-commercial project. The moment anything is actually sold, this page
+  changes: § 5 DDG then applies in full, and the provider named here must be
+  whoever offers the service and issues the invoices.
 - There is deliberately no link to the EU online dispute resolution platform:
   it was shut down on 20 July 2025 when Regulation (EU) 2024/3228 repealed
   Regulation (EU) 524/2013, and a link to it now counts as a defect rather
