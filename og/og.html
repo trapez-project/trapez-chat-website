@@ -1,0 +1,72 @@
+<!doctype html>
+<!-- Source for static/og.png. Rendered by `just og`; not published itself. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face {
+    font-family: "Archivo";
+    src: url("/static/fonts/archivo-latin.woff2") format("woff2");
+    font-weight: 400 700;
+    font-stretch: 80% 125%;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1200px; height: 630px; }
+  body {
+    background: #0B2E33;
+    color: #E8ECEA;
+    font-family: "Archivo";
+    display: flex;
+    align-items: center;
+    gap: 56px;
+    padding: 64px 72px;
+  }
+  .left {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+  }
+  .mark { display: flex; align-items: center; gap: 14px; }
+  .mark span { font-size: 30px; font-weight: 600; font-stretch: 112%; }
+  /* Only the figure stretches; the wordmark keeps its own size. */
+  .mark svg { flex: none; }
+  h1 {
+    font-size: 70px;
+    font-weight: 600;
+    font-stretch: 122%;
+    letter-spacing: -0.035em;
+    line-height: 0.97;
+  }
+  h1 span { display: block; }
+  h1 span:last-child { color: #E0B361; }
+  .foot { font-size: 25px; color: #AFBDBA; font-stretch: 104%; }
+  .right { flex: 0 0 350px; }
+  .right svg { width: 100%; height: auto; display: block; }
+</style>
+</head>
+<body>
+  <div class="left">
+    <div class="mark">
+      <svg width="40" height="31" viewBox="0 0 26 20">
+        <path d="M1 2 H25 L19 18 H7 Z" fill="none" stroke="#C08A2E" stroke-width="2.4" stroke-linejoin="round"/>
+      </svg>
+      <span>trapez</span>
+    </div>
+    <h1><span>Two companies.</span><span>Two servers.</span><span>One room.</span></h1>
+    <p class="foot">trapez.chat — open source, built on Matrix</p>
+  </div>
+  <div class="right">
+    <svg viewBox="0 0 400 300">
+      <polygon points="20,60 380,60 304,240 96,240" fill="#C08A2E" fill-opacity="0.09"/>
+      <path d="M20 60 L96 240" stroke="#C08A2E" stroke-width="3" stroke-dasharray="9 7" fill="none"/>
+      <path d="M380 60 L304 240" stroke="#C08A2E" stroke-width="3" stroke-dasharray="9 7" fill="none"/>
+      <path d="M20 60 H380" stroke="#E8ECEA" stroke-width="3" fill="none"/>
+      <path d="M96 240 H304" stroke="#E8ECEA" stroke-width="3" fill="none"/>
+      <path d="M20 46 V74 M380 46 V74" stroke="#E8ECEA" stroke-width="3"/>
+      <path d="M96 226 V254 M304 226 V254" stroke="#E8ECEA" stroke-width="3"/>
+    </svg>
+  </div>
+</body>
+</html>

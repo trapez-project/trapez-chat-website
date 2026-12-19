@@ -41,3 +41,17 @@ fonts:
     python3 -m fontTools.subset "$tmp/lim.ttf" --unicodes="$lat" --flavor=woff2 --output-file=static/fonts/archivo-latin.woff2
     python3 -m fontTools.subset "$tmp/lim.ttf" --unicodes="$ext" --flavor=woff2 --output-file=static/fonts/archivo-latin-ext.woff2
     ls -l static/fonts/
+
+# Rebuild static/og.png from og/og.html (needs google-chrome)
+og:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    python3 -m http.server 8794 --bind 127.0.0.1 >/dev/null 2>&1 &
+    srv=$!
+    trap 'kill $srv 2>/dev/null || true' EXIT
+    sleep 1.5
+    google-chrome --headless --disable-gpu --hide-scrollbars \
+      --force-device-scale-factor=1 --virtual-time-budget=3000 \
+      --window-size=1200,630 --screenshot=static/og.png \
+      http://127.0.0.1:8794/og/og.html >/dev/null 2>&1
+    ls -l static/og.png

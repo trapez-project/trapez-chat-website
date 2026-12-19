@@ -106,17 +106,59 @@ jobs:
             public/ "${DEPLOY_USER}@${DEPLOY_HOST}:/"
 
       - name: Smoke-test the live site
+        env:
+          # Optional: "user:password" of the basic-auth curtain. Without it the
+          # content checks are skipped while the curtain is up.
+          BASIC_AUTH: ${{ secrets.TRAPEZ_BASIC_AUTH }}
         run: |
           set -euo pipefail
           fail=0
-          code="$(curl -fsS -o /dev/null -w '%{http_code}' https://trapez.chat/)"
-          [ "${code}" = "200" ] || { echo "start page returned ${code}" >&2; fail=1; }
 
-          redirect="$(curl -sS -o /dev/null -w '%{redirect_url}' https://www.trapez.chat/)"
-          [ "${redirect}" = "https://trapez.chat/" ] || { echo "www redirects to '${redirect}'" >&2; fail=1; }
+          root="$(curl -sS -o /dev/null -w '%{http_code}' https://trapez.chat/)"
+          case "${root}" in
+            200) echo "Start page is public and answers 200." ;;
+            401) echo "::notice::Basic-auth curtain is up: 401 without credentials, as expected while the site is not public." ;;
+            *)   echo "Start page returned ${root}" >&2; fail=1 ;;
+          esac
 
-          missing="$(curl -sS -o /dev/null -w '%{http_code}' https://trapez.chat/this-page-does-not-exist)"
-          [ "${missing}" = "404" ] || { echo "unknown path returned ${missing}" >&2; fail=1; }
+          # The redirects are not behind the curtain, so they are always checked.
+          for host in www.trapez.chat trapez.org www.trapez.org; do
+            target="$(curl -sS -o /dev/null -w '%{redirect_url}' "https://${host}/")"
+            if [ "${target}" != "https://trapez.chat/" ]; then
+              echo "${host} redirects to '${target}'" >&2
+              fail=1
+            fi
+          done
+
+          # Checking what was actually deployed needs to get past the curtain.
+          creds=""
+          if [ -n "${BASIC_AUTH}" ]; then
+            creds="${BASIC_AUTH}"
+          elif [ "${root}" = "200" ]; then
+            creds=""
+          else
+            echo "::notice::Content checks skipped: the curtain is up and no TRAPEZ_BASIC_AUTH secret is set."
+            exit "${fail}"
+          fi
+
+          check() {
+            local path="$1" want="$2" got
+            if [ -n "${creds}" ]; then
+              got="$(curl -sS -u "${creds}" -o /dev/null -w '%{http_code}' "https://trapez.chat${path}")"
+            else
+              got="$(curl -sS -o /dev/null -w '%{http_code}' "https://trapez.chat${path}")"
+            fi
+            if [ "${got}" != "${want}" ]; then
+              echo "${path} returned ${got}, expected ${want}" >&2
+              fail=1
+            fi
+          }
+
+          check /                          200
+          check /imprint/                  200
+          check /privacy/                  200
+          check /og.png                    200
+          check /this-page-does-not-exist  404
 
           exit "${fail}"
 

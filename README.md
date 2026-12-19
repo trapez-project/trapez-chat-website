@@ -27,7 +27,13 @@ Requires Hugo **extended** 0.146 or newer (the site is built and deployed with
 just serve     # live preview on http://localhost:1313
 just build     # production build into public/
 just check     # build, then report placeholders and third-party addresses
+just og        # rebuild static/og.png from og/og.html (needs google-chrome)
 ```
+
+`og/og.html` is the source of the link preview card: it is rendered to
+`static/og.png` at 1200×630 with headless Chrome and committed, so the CI
+needs no browser. It uses the site's own font and colours, so a change to the
+brand means re-running `just og`.
 
 Installing current Hugo on Ubuntu — the distribution package lags behind:
 
@@ -78,9 +84,16 @@ A few properties of that server are worth knowing before changing the workflow:
 
 ### Secrets
 
-| Name | Contents |
-|---|---|
-| `TRAPEZ_DEPLOY_KEY` | the private ED25519 deploy key, complete with header and footer lines |
+| Name | Contents | Required |
+|---|---|---|
+| `TRAPEZ_DEPLOY_KEY` | the private ED25519 deploy key, complete with header and footer lines | yes |
+| `TRAPEZ_BASIC_AUTH` | `user:password` of the basic-auth curtain | no |
+
+While the site sits behind the basic-auth curtain, an unauthenticated request
+answers 401, which is not a failure. The smoke test knows this: it accepts 200
+or 401 on the start page, always checks the redirects (they are not behind the
+curtain), and runs the content checks only if it can get through — either
+because the site is public or because `TRAPEZ_BASIC_AUTH` is set.
 
 The workflow verifies the key's fingerprint against the expected one before
 using it, and fails with a clear message if the wrong key is stored.
