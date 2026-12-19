@@ -1,0 +1,72 @@
+{{ define "main" }}
+{{ $h := .Params.hero }}
+
+<section class="hero">
+  <div class="wrap">
+    <h1>{{ range $h.lines }}<span>{{ . }}</span>{{ end }}</h1>
+    {{ partial "figure.html" . }}
+    <div class="hero__foot">
+      <p class="hero__lede">{{ $h.lede }}</p>
+      <div class="actions">
+        <a class="btn" href="mailto:{{ site.Params.email }}">Write to us</a>
+        <a class="link-quiet" href="{{ site.Params.repo }}" rel="noopener">Read the source</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="status">
+  <div class="wrap status__inner">
+    <b>{{ .Params.status.label }}</b>
+    <p>{{ .Params.status.text }}</p>
+  </div>
+</div>
+
+<section class="section" id="platform">
+  <div class="wrap">
+    <div class="section__head">
+      <h2>{{ .Params.platform.heading }}</h2>
+      <p>{{ .Params.platform.intro }}</p>
+    </div>
+    <div class="claims">
+      {{ range .Params.platform.claims }}
+      <article class="claim">
+        <h3>{{ .title }}</h3>
+        <p>{{ .body }}</p>
+      </article>
+      {{ end }}
+    </div>
+  </div>
+</section>
+
+<section class="section section--tint" id="compliance">
+  <div class="wrap">
+    <div class="section__head">
+      <h2>{{ .Params.compliance.heading }}</h2>
+      <p>{{ .Params.compliance.intro }}</p>
+    </div>
+    <ul class="rules">
+      {{ range .Params.compliance.rules }}
+      <li><dfn>{{ .term }}</dfn><span>{{ .body }}</span></li>
+      {{ end }}
+    </ul>
+    <p class="caveat">{{ .Params.compliance.caveat }}</p>
+  </div>
+</section>
+
+<section class="section contact" id="contact">
+  <div class="wrap">
+    <h2>{{ .Params.contact.heading }}</h2>
+    <p>{{ .Params.contact.intro }}</p>
+    <div class="contact__grid">
+      {{ range .Params.contact.blocks }}
+      <div>
+        <h3>{{ .title }}</h3>
+        <p><a href="{{ .href }}" {{ if hasPrefix .href "http" }}rel="noopener"{{ end }}>{{ .link }}</a></p>
+        <p>{{ .note }}</p>
+      </div>
+      {{ end }}
+    </div>
+  </div>
+</section>
+{{ end }}

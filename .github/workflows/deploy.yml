@@ -1,0 +1,125 @@
+name: Build and deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy at a time; never cancel a running one mid-rsync.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  HUGO_VERSION: "0.172.4"
+  HUGO_SHA256: "2a3a7b59981575b740f3356a4a3e1977a93d17bdd992420da37b4334b745a00c"
+  DEPLOY_HOST: "web1.yammix.de"
+  DEPLOY_USER: "trapez"
+  # Public host key of web1 — not a secret, pinned here on purpose so that
+  # StrictHostKeyChecking stays on.
+  DEPLOY_HOST_KEY: "web1.yammix.de ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMGk+/eLtkISHUi+raDDafo1Bxoj30YD2j8Su5d+YYPS"
+  # Fingerprint of the deploy key that belongs in TRAPEZ_DEPLOY_KEY.
+  DEPLOY_KEY_FINGERPRINT: "SHA256:YWJsC/2ijJZFhCOPBVKdlUSkVFVEj5uAUedvZK4LhjI"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Hugo ${{ env.HUGO_VERSION }}
+        run: |
+          set -euo pipefail
+          deb="hugo_extended_${HUGO_VERSION}_linux-amd64.deb"
+          curl -sSLO "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/${deb}"
+          echo "${HUGO_SHA256}  ${deb}" | sha256sum -c -
+          sudo dpkg -i "./${deb}"
+          hugo version
+
+      - name: Build
+        run: hugo --minify --gc --baseURL "https://trapez.chat/"
+
+      - name: Guard against stray files in the build output
+        run: |
+          set -euo pipefail
+          # --delete makes public/ the whole truth of the docroot, so nothing
+          # unintended may travel with it.
+          if find public -name '.env*' -o -name '*.key' -o -name '*.pem' | grep -q .; then
+            echo "Refusing to deploy: secrets-shaped files in public/" >&2
+            exit 1
+          fi
+          test -s public/index.html
+          test -s public/404.html
+
+      - name: Warn about unfilled placeholders
+        run: |
+          set -euo pipefail
+          # Not a hard failure: the site may go live before the legal pages are
+          # final. It must not go unnoticed, though.
+          hits="$(grep -rlE 'TRAPEZ_[A-Z_]+' public/ || true)"
+          if [ -n "${hits}" ]; then
+            echo "::warning::Placeholders are still live on: $(echo ${hits} | tr '\n' ' ')"
+          fi
+
+      - name: Set up the deploy key
+        env:
+          DEPLOY_KEY: ${{ secrets.TRAPEZ_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DEPLOY_KEY}" ]; then
+            echo "Secret TRAPEZ_DEPLOY_KEY is empty or missing." >&2
+            exit 1
+          fi
+          install -d -m 700 ~/.ssh
+          printf '%s' "${DEPLOY_KEY}" > ~/.ssh/trapez_deploy
+          # OpenSSH insists on a final newline and rejects a doubled one.
+          if [ -n "$(tail -c1 ~/.ssh/trapez_deploy)" ]; then
+            echo >> ~/.ssh/trapez_deploy
+          fi
+          chmod 600 ~/.ssh/trapez_deploy
+          printf '%s\n' "${DEPLOY_HOST_KEY}" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+          actual="$(ssh-keygen -lf ~/.ssh/trapez_deploy | awk '{print $2}')"
+          if [ "${actual}" != "${DEPLOY_KEY_FINGERPRINT}" ]; then
+            echo "Deploy key fingerprint does not match." >&2
+            echo "  expected ${DEPLOY_KEY_FINGERPRINT}" >&2
+            echo "  found    ${actual}" >&2
+            exit 1
+          fi
+          echo "Deploy key verified: ${actual}"
+
+      - name: Deploy to ${{ env.DEPLOY_HOST }}
+        run: |
+          set -euo pipefail
+          command -v rsync >/dev/null || sudo apt-get install -y --no-install-recommends rsync
+          # The key is locked to rrsync -wo: write-only, rooted at the docroot,
+          # no shell. Paths are relative to /home/trapez/public_html/trapez.chat.
+          rsync -a --delete --checksum --human-readable \
+            -e "ssh -i $HOME/.ssh/trapez_deploy -o IdentitiesOnly=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts" \
+            public/ "${DEPLOY_USER}@${DEPLOY_HOST}:/"
+
+      - name: Smoke-test the live site
+        run: |
+          set -euo pipefail
+          fail=0
+          code="$(curl -fsS -o /dev/null -w '%{http_code}' https://trapez.chat/)"
+          [ "${code}" = "200" ] || { echo "start page returned ${code}" >&2; fail=1; }
+
+          redirect="$(curl -sS -o /dev/null -w '%{redirect_url}' https://www.trapez.chat/)"
+          [ "${redirect}" = "https://trapez.chat/" ] || { echo "www redirects to '${redirect}'" >&2; fail=1; }
+
+          missing="$(curl -sS -o /dev/null -w '%{http_code}' https://trapez.chat/this-page-does-not-exist)"
+          [ "${missing}" = "404" ] || { echo "unknown path returned ${missing}" >&2; fail=1; }
+
+          exit "${fail}"
+
+      - name: Clean up
+        if: always()
+        run: rm -f ~/.ssh/trapez_deploy

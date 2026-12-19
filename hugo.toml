@@ -1,0 +1,34 @@
+baseURL = "https://trapez.chat/"
+locale = "en-GB"
+title = "Trapez"
+enableRobotsTXT = true
+
+# Taxonomies are not used on this site.
+disableKinds = ["taxonomy", "term", "rss"]
+
+[params]
+  description = "Federated collaboration for regulated European organisations. Open source, single-tenant, built on Matrix."
+  email = "contact@trapez.chat"
+  repo = "https://github.com/trapez-project/trapez-chat-client"
+  org = "Trapez"
+
+[markup.goldmark.renderer]
+  unsafe = true
+
+[markup.tableOfContents]
+  startLevel = 2
+  endLevel = 3
+
+[minify]
+  disableXML = true
+  [minify.tdewolff.html]
+    keepQuotes = true
+
+[sitemap]
+  changefreq = "monthly"
+  priority = 0.5
+
+[module]
+  [module.hugoVersion]
+    min = "0.146.0"
+    extended = true

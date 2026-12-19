@@ -1,0 +1,98 @@
+# trapez.chat — website
+
+The static site behind [trapez.chat](https://trapez.chat), built with
+[Hugo](https://gohugo.io/) and deployed by GitHub Actions.
+
+The product itself lives in
+[trapez-chat-client](https://github.com/trapez-project/trapez-chat-client).
+
+## Principles this site is held to
+
+- **Nothing is loaded from a third party.** Fonts, CSS and images are served
+  from trapez.chat. No CDN, no font service, no embedded media, no analytics.
+- **No cookies and no storage.** Nothing on the visitor's machine is written
+  or read.
+- **No JavaScript is required.** The page is HTML and CSS.
+
+A platform that sells data sovereignty cannot ask its visitors to accept
+Google Fonts on the way in. `just check` reports any outbound address that
+creeps into the build.
+
+## Working on it
+
+Requires Hugo **extended** 0.146 or newer (the site is built and deployed with
+0.172.4, the same version pinned in the workflow).
+
+```bash
+just serve     # live preview on http://localhost:1313
+just build     # production build into public/
+just check     # build, then report placeholders and third-party addresses
+```
+
+Installing current Hugo on Ubuntu — the distribution package lags behind:
+
+```bash
+cd /tmp
+curl -LO https://github.com/gohugoio/hugo/releases/download/v0.172.4/hugo_extended_0.172.4_linux-amd64.deb
+echo "2a3a7b59981575b740f3356a4a3e1977a93d17bdd992420da37b4334b745a00c  hugo_extended_0.172.4_linux-amd64.deb" | sha256sum -c -
+sudo apt install ./hugo_extended_0.172.4_linux-amd64.deb
+sudo apt-mark hold hugo
+```
+
+## Where the content is
+
+| What | File |
+|---|---|
+| All home page copy | `content/_index.md` (front matter) |
+| Imprint | `content/imprint.md` |
+| Privacy statement | `content/privacy.md` |
+| Design tokens and all styling | `assets/css/main.css` |
+| Page structure | `layouts/` |
+
+The home page carries no body text: every string is a front-matter field, so
+copy can be edited without touching HTML.
+
+## Typography
+
+Archivo, a variable font, self-hosted and subset to Latin and Latin Extended
+under the SIL Open Font License 1.1 (`static/fonts/Archivo-OFL.txt`). Headings
+use the font's **width** axis rather than a second typeface. Regenerate the
+subsets with `just fonts`.
+
+## Deployment
+
+Every push to `main` triggers `.github/workflows/deploy.yml`, which builds the
+site and rsyncs `public/` to the web root on `web1.yammix.de`.
+
+A few properties of that server are worth knowing before changing the workflow:
+
+- The deploy key is restricted to **`rrsync -wo`**: write-only, rooted at the
+  document root, **no shell**. There is no way to run a command on the server,
+  so the build happens entirely in CI.
+- Paths are relative to the document root, and `..` is rejected.
+- `--delete` is used on purpose: `public/` is the complete truth of what the
+  document root contains. Anything placed there by hand disappears on the next
+  deploy.
+- The server's host key is pinned in the workflow, so
+  `StrictHostKeyChecking` stays on. It is public information, not a secret.
+
+### Secrets
+
+| Name | Contents |
+|---|---|
+| `TRAPEZ_DEPLOY_KEY` | the private ED25519 deploy key, complete with header and footer lines |
+
+The workflow verifies the key's fingerprint against the expected one before
+using it, and fails with a clear message if the wrong key is stored.
+
+## Before launch
+
+`just check` lists them: the imprint still contains placeholders
+(`TRAPEZ_LEGAL_NAME`, address, register entry, VAT ID), and the privacy
+statement needs the hosting provider and the log retention period. A missing
+or incomplete imprint is a warnable offence in Germany.
+
+## Licence
+
+Site content © Trapez. The Hugo templates and stylesheet are published under
+Apache 2.0, matching the client. Archivo is under the SIL OFL 1.1.
