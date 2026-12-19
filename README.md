@@ -87,10 +87,15 @@ using it, and fails with a clear message if the wrong key is stored.
 
 ## Before launch
 
-`just check` lists them: the imprint still contains placeholders
-(`TRAPEZ_LEGAL_NAME`, address, register entry, VAT ID), and the privacy
-statement needs the hosting provider and the log retention period. A missing
-or incomplete imprint is a warnable offence in Germany.
+`just check` lists what is still open. The imprint contains placeholders
+(`TRAPEZ_LEGAL_NAME`, address, represented by, register entry, VAT ID, phone).
+A missing or incomplete imprint is a warnable offence in Germany.
+
+The privacy statement is complete and describes the server as it is actually
+configured: shortened IP addresses in the access log, full IP addresses in the
+shared error log, 15 and 14 day retention, encrypted backups restorable for up
+to a year. If any of that changes on the server, this page has to change with
+it.
 
 ## Licence
 
