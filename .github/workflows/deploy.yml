@@ -42,6 +42,19 @@ jobs:
           sudo dpkg -i "./${deb}"
           hugo version
 
+      - name: Fetch the legal texts from eRecht24
+        env:
+          ERECHT24_API_KEY: ${{ secrets.ERECHT24_API_KEY }}
+          # Optional. Without it the script falls back to eRecht24's public
+          # demo developer key, which they may throttle or withdraw.
+          ERECHT24_PLUGIN_KEY: ${{ secrets.ERECHT24_PLUGIN_KEY }}
+        run: |
+          set -euo pipefail
+          # Hard failure on purpose. A deploy that cannot reach eRecht24 must
+          # not ship the fallback texts from content/; the previous build stays
+          # live instead, which is the safer of the two states.
+          ./scripts/fetch-erecht24.sh
+
       - name: Build
         run: hugo --minify --gc --baseURL "https://trapez.chat/"
 
@@ -56,6 +69,15 @@ jobs:
           fi
           test -s public/index.html
           test -s public/404.html
+
+          # The legal pages must carry the text fetched from eRecht24, never
+          # the fallback committed in content/.
+          for page in imprint privacy; do
+            if ! grep -q 'data-legal-source="erecht24"' "public/${page}/index.html"; then
+              echo "Refusing to deploy: public/${page}/ is not the eRecht24 text." >&2
+              exit 1
+            fi
+          done
 
       - name: Warn about unfilled placeholders
         run: |

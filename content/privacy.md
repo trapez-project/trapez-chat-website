@@ -1,6 +1,7 @@
 ---
 title: "Privacy"
 description: "What trapez.chat processes when you visit it: no cookies, no third-party requests, no tracking."
+erecht24: "privacyPolicy"
 ---
 
 ## Controller

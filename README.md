@@ -27,6 +27,7 @@ Requires Hugo **extended** 0.146 or newer (the site is built and deployed with
 just serve     # live preview on http://localhost:1313
 just build     # production build into public/
 just check     # build, then report placeholders and third-party addresses
+just legal     # refresh the imprint and privacy texts from eRecht24
 just og        # rebuild static/og.png from og/og.html (needs google-chrome)
 ```
 
@@ -50,8 +51,8 @@ sudo apt-mark hold hugo
 | What | File |
 |---|---|
 | All home page copy | `content/_index.md` (front matter) |
-| Imprint | `content/imprint.md` |
-| Privacy statement | `content/privacy.md` |
+| Imprint | eRecht24 (fallback: `content/imprint.md`) |
+| Privacy statement | eRecht24 (fallback: `content/privacy.md`) |
 | Design tokens and all styling | `assets/css/main.css` |
 | Page structure | `layouts/` |
 
@@ -88,6 +89,8 @@ A few properties of that server are worth knowing before changing the workflow:
 |---|---|---|
 | `TRAPEZ_DEPLOY_KEY` | the private ED25519 deploy key, complete with header and footer lines | yes |
 | `TRAPEZ_BASIC_AUTH` | `user:password` of the basic-auth curtain | no |
+| `ERECHT24_API_KEY` | the eRecht24 project API key | yes |
+| `ERECHT24_PLUGIN_KEY` | an eRecht24 developer key, if you have one | no |
 
 While the site sits behind the basic-auth curtain, an unauthenticated request
 answers 401, which is not a failure. The smoke test knows this: it accepts 200
@@ -103,22 +106,76 @@ using it, and fails with a clear message if the wrong key is stored.
 
 ## Legal pages
 
-Imprint and privacy statement are complete, and `just check` reports no
-remaining placeholders. Both describe real facts, so they have to be kept in
-step with reality:
+The imprint and the privacy statement are **not written here**. They are
+maintained in the eRecht24 account, where a lawyer keeps them current, and
+`scripts/fetch-erecht24.sh` downloads them into `data/erecht24/` before every
+build. `layouts/page.html` renders that HTML in place of the page body for any
+page whose front matter carries an `erecht24:` key.
 
-- The privacy statement describes the server as configured: shortened IP
-  addresses in the access log, full IP addresses in the shared nginx error
-  log, 15 and 14 day retention, encrypted backups restorable for up to a
-  year. If any of that changes on the server, this page changes with it.
-- The imprint names Tanja Dreuw's sole proprietorship as the provider, which
-  is where the trade licence, liability insurance and broadcasting fee
-  already sit, and Peter Dreuw as responsible for content. If the project
-  ever moves to another entity, this page moves with it.
-- There is deliberately no link to the EU online dispute resolution platform:
-  it was shut down on 20 July 2025 when Regulation (EU) 2024/3228 repealed
-  Regulation (EU) 524/2013, and a link to it now counts as a defect rather
-  than a requirement.
+```bash
+just legal      # refresh the texts now
+just serve      # refreshes first, then previews
+```
+
+The script reads its credentials from the environment, or failing that from
+`.config/` in the repository (which is git-ignored):
+
+| | Environment | File |
+|---|---|---|
+| Project API key | `ERECHT24_API_KEY` | `.config/ERECHT24_API_KEY` |
+| Developer key | `ERECHT24_PLUGIN_KEY` | `.config/ERECHT24_PLUGIN_KEY` |
+
+Set `ERECHT24_LANG=de` to render the German texts instead; `en` is the default,
+because the rest of the site is English. Both languages are stored in the data
+file, so switching needs no new download. Neither key is ever passed on curl's
+command line — they go into a curl config file with mode 600, so they stay out
+of the process list, the same precaution the smoke test takes with the
+basic-auth credentials.
+
+### The developer key is borrowed
+
+The eRecht24 API wants **two** keys: the project API key, which identifies the
+account, and a developer (plugin) key, which tells eRecht24 which software is
+asking. Without the second one the API answers 401 and returns nothing:
+
+> Es wurde kein Entwickler-Schlüssel bei der Anfrage an die eRecht24
+> Rechtstexte API übergeben.
+
+We do not have our own developer key — eRecht24 only issues one after a signed
+usage agreement. So the script falls back to the **public demo developer key
+from the eRecht24 API documentation**. That works, and it has been tested
+against the real texts of this project.
+
+The risk is that the key is theirs, not ours: eRecht24 can throttle or
+withdraw it at any time, and the deploy then fails until a key of our own is
+in place. **Worth requesting a developer key from eRecht24.** Nothing else has
+to change when it arrives — store it as the `ERECHT24_PLUGIN_KEY` secret and
+the script picks it up.
+
+### What the deploy guarantees
+
+- The fetch step fails the workflow if eRecht24 cannot be reached or rejects a
+  key. Nothing is deployed, and the previous build stays live — stale legal
+  text already published is a better state than a build that silently falls
+  back to the copies in `content/`.
+- After the build, the workflow refuses to deploy unless both pages carry
+  `data-legal-source="erecht24"`, so the fallback can never reach production
+  unnoticed.
+- The texts in `content/imprint.md` and `content/privacy.md` remain as a
+  fallback for an offline `just serve`. They are **not** what visitors see and
+  will drift out of date; treat the eRecht24 account as the source of truth.
+
+### Two things to keep an eye on
+
+- The privacy text is only as accurate as what the eRecht24 questionnaire was
+  told. The server really does shorten IP addresses in the access log, keeps
+  full addresses in the shared nginx error log, retains them for 15 and 14
+  days, and holds encrypted backups for up to a year. If the generated text
+  stops matching that, the answers in the eRecht24 project need correcting.
+- The eRecht24 privacy text links to `https://www.hetzner.com`, the hoster's
+  own privacy policy. That is a link, not a request, so the no-third-party
+  principle holds — but it is allow-listed in `just check`, and a *new* domain
+  appearing there means the generated text changed and deserves a look.
 
 ## Licence
 
