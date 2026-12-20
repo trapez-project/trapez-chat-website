@@ -4,13 +4,22 @@
 default:
     @just --list
 
-# Live preview on http://localhost:1313
-serve:
+# Live preview on http://localhost:1313 (with the current eRecht24 texts)
+serve: legal-optional
     hugo server --bind 127.0.0.1 --port 1313 --navigateToChanged
 
 # Production build into public/
-build:
+build: legal-optional
     hugo --minify --gc --baseURL "https://trapez.chat/"
+
+# Fetch imprint and privacy from eRecht24 into data/erecht24/ — fails loudly
+legal:
+    ./scripts/fetch-erecht24.sh
+
+# The same, but a failure only warns: a preview is worth having while offline
+[private]
+legal-optional:
+    @./scripts/fetch-erecht24.sh --optional
 
 # Build and report anything still carrying a placeholder
 check: build
@@ -18,12 +27,12 @@ check: build
     @! grep -rlE 'TRAPEZ_[A-Z_]+' public/ || true
     @echo "--- third-party requests in the build (expect none) ---"
     @! grep -rhoE 'https?://[a-z0-9.-]+' public/ --include='*.html' --include='*.css' \
-        | grep -vE 'trapez\.chat|github\.com|ec\.europa\.eu|www\.w3\.org|gmpg\.org' \
+        | grep -vE 'trapez\.chat|github\.com|ec\.europa\.eu|www\.w3\.org|gmpg\.org|www\.hetzner\.com' \
         | sort -u || true
 
-# Remove build output
+# Remove build output and the fetched legal texts
 clean:
-    rm -rf public resources/_gen
+    rm -rf public resources/_gen data/erecht24
 
 # Rebuild the self-hosted Archivo subsets (needs python3-fonttools and brotli)
 fonts:

@@ -1,6 +1,30 @@
 {{ define "main" }}
-<article class="wrap prose">
+{{/* Imprint and privacy are maintained at eRecht24 and fetched into
+     data/erecht24/ by scripts/fetch-erecht24.sh before the build. The body in
+     content/ is the fallback used when that fetch has not run — in CI it
+     always has, and the deploy fails if it did not. */}}
+{{ $legal := false }}
+{{ with .Params.erecht24 }}
+  {{ $key := . }}
+  {{ with hugo.Data.erecht24 }}
+    {{ $legal = index . $key }}
+  {{ end }}
+  {{ if not $legal }}
+    {{ warnf "%s expects the eRecht24 document %q, which is not in data/erecht24/. Falling back to the text in content/. Run scripts/fetch-erecht24.sh." $.File.Path $key }}
+  {{ end }}
+{{ end }}
+<article class="wrap prose"{{ with $legal }} data-legal-source="erecht24"{{ end }}>
   <h1>{{ .Title }}</h1>
-  {{ .Content }}
+  {{ with $legal }}
+    {{/* Their HTML opens with its own <h1>; the page already has one. */}}
+    {{ .html | replaceRE `(?is)\A\s*<h1\b[^>]*>.*?</h1>\s*` "" | safeHTML }}
+    {{ with .modified_date }}
+      <p class="legal-meta">
+        Last revised {{ (time.AsTime .).Format "2 January 2006" }}.
+      </p>
+    {{ end }}
+  {{ else }}
+    {{ $.Content }}
+  {{ end }}
 </article>
 {{ end }}

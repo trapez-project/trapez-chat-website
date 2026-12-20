@@ -3,3 +3,9 @@ resources/_gen/
 .hugo_build.lock
 .DS_Store
 node_modules/
+
+# Local secrets (eRecht24 API key etc.) — never commit.
+.config/
+
+# Legal texts fetched from the eRecht24 API at build time — never committed.
+data/erecht24/

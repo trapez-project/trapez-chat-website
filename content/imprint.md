@@ -1,6 +1,7 @@
 ---
 title: "Imprint"
 description: "Provider identification for trapez.chat under § 5 DDG and § 18 MStV."
+erecht24: "imprint"
 ---
 
 Provider identification under § 5 DDG and § 18 MStV.
